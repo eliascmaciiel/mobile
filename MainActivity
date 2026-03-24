@@ -1,0 +1,130 @@
+package com.example.testenav
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.testenav.ui.theme.TesteNavTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            TesteNavTheme {
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        val navController = rememberNavController()
+
+                        NavHost(
+                            navController = navController,
+                            startDestination = "home"
+                        ) {
+                            composable("home") {
+                                MenuScreen(onStart = { navController.navigate("pista01") })
+                            }
+                            composable("pista01") {
+                                PistaScreen(
+                                    titulo = "Pista 1",
+                                    charada = "Sou verde por fora, vermelho por dentro e tenho sementes pretas. Quem sou?",
+                                    onNext = { navController.navigate("pista02") },
+                                    onBack = { navController.popBackStack() }
+                                )
+                            }
+                            composable("pista02") {
+                                PistaScreen(
+                                    titulo = "Pista 2",
+                                    charada = "Tenho dentes mas não mordo. Fico na sua cabeça. O que sou?",
+                                    onNext = { navController.navigate("pista03") },
+                                    onBack = { navController.popBackStack() }
+                                )
+                            }
+                            composable("pista03") {
+                                PistaScreen(
+                                    titulo = "Pista 3",
+                                    charada = "Quanto mais seco eu fico, mais molhado eu deixo quem me usa. O que sou?",
+                                    onNext = { navController.navigate("treasure") },
+                                    onBack = { navController.popBackStack() }
+                                )
+                            }
+                            composable("treasure") {
+                                TreasureScreen(onReset = {
+                                    navController.navigate("home") {
+                                        popUpTo("home") { inclusive = true }
+                                    }
+                                })
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MenuScreen(onStart: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("🏴‍☠️ Caça ao Tesouro", fontSize = 32.sp)
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(onClick = onStart) {
+            Text("Iniciar Caça ao Tesouro")
+        }
+    }
+}
+
+@Composable
+fun PistaScreen(titulo: String, charada: String, onNext: () -> Unit, onBack: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = titulo, fontSize = 28.sp)
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(text = charada, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 20.dp))
+        Spacer(modifier = Modifier.height(30.dp))
+
+        Button(onClick = onNext, modifier = Modifier.fillMaxWidth(0.7f)) {
+            Text("Próxima Pista")
+        }
+        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth(0.7f)) {
+            Text("Voltar")
+        }
+    }
+}
+
+@Composable
+fun TreasureScreen(onReset: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("💰🏆 PARABÉNS!", fontSize = 32.sp)
+        Text("Você encontrou o tesouro!", fontSize = 20.sp)
+        Spacer(modifier = Modifier.height(30.dp))
+        Button(onClick = onReset) {
+            Text("Recomeçar Jornada")
+        }
+    }
+}
